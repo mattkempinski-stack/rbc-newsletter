@@ -1,0 +1,32 @@
+name: RBC Newsletter
+
+on:
+  schedule:
+    - cron: '0 4 * * *'   # midnight ET (EDT, UTC-4). Change to '0 5 * * *' in Nov when EST begins.
+  workflow_dispatch:        # allows manual trigger from GitHub UI
+
+jobs:
+  send-newsletter:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          pip install google-auth-oauthlib google-auth-httplib2 google-api-python-client \
+                      yfinance feedparser requests
+
+      - name: Write Gmail credentials from secrets
+        run: |
+          echo '${{ secrets.GMAIL_CREDENTIALS }}' > newsletter/credentials.json
+          echo '${{ secrets.GMAIL_TOKEN }}' > newsletter/token.json
+
+      - name: Send newsletter
+        run: python newsletter/newsletter.py

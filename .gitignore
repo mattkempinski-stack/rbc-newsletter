@@ -1,0 +1,5 @@
+newsletter/credentials.json
+newsletter/token.json
+newsletter/newsletter_log.txt
+__pycache__/
+*.pyc
